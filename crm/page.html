@@ -112,7 +112,7 @@ function card(l){
  var t=esc(l.token),fb=FBN[l.freebie]||l.freebie||"–";
  var due="";if(l.naechster_schritt){var late=new Date(l.naechster_schritt)<new Date();due='<div class="due '+(late?"late":"ok")+'">'+(late?"Fällig seit ":"Nächster Schritt: ")+fmt(l.naechster_schritt)+"</div>"}
  if(l.erstgespraech)due+='<div class="due ok">Erstgespräch: '+fmt(l.erstgespraech)+"</div>";
- var c='<div class="contact">'+(l.telefon?'<a class="call" href="tel:'+esc(l.telefon)+'">📞 Anrufen</a><a class="wa" target="_blank" href="'+wa(l.telefon)+'">WhatsApp</a>':"")+(l.email?'<a class="ml" href="mailto:'+esc(l.email)+'">E-Mail</a>':"")+"</div>";
+ var c='<div class="contact">'+(l.telefon?'<a class="call" href="tel:'+esc(l.telefon)+'">📞 Anrufen</a><a class="wa" target="_blank" href="'+wa(l.telefon)+'">WhatsApp</a>':"")+(l.email?'<a class="ml" target="_blank" rel="noopener" href="https://mail.google.com/mail/?authuser=p.schumann.business@gmail.com&view=cm&fs=1&to='+encodeURIComponent(l.email)+'">E-Mail</a>':"")+"</div>";
  var a;
  if(l.crm_status==="Erstgespräch vereinbart"&&l.erstgespraech&&new Date(l.erstgespraech)<new Date())a=btn(t,"egErg","Kunde","p")+btn(t,"egErg","EG Follow-up")+btn(t,"egErg","EG No-Show/Absage")+btn(t,"egErg","UQ andere","n");
  else a=btn(t,"nichtErreicht","Nicht erreicht")+btn(t,"egGebucht","EG gebucht","p")+btn(t,"imGespraech","Erreicht – später")+btn(t,"wv","Wiedervorlage")+btn(t,"stat","Status …")+btn(t,"notiz","Notiz");
