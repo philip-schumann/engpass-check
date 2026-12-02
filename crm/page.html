@@ -100,7 +100,7 @@ function render(){
  document.getElementById("nav").innerHTML=VIEWS.map(function(v){var c=v.f?L.filter(v.f).length:"";return'<button class="'+(v.id===VIEW?"on":"")+'" onclick="VIEW=\''+v.id+'\';render()">'+v.t+(c!==""?"<i>"+c+"</i>":"")+"</button>"}).join("");
  var V=VIEWS.filter(function(v){return v.id===VIEW})[0],h='<p class="hint">'+V.h+"</p>";
  if(!V.f){document.getElementById("view").innerHTML=h+stats();return}
- h+='<div class="toolbar"><input placeholder="Suchen (Name, E-Mail, Nummer)" value="'+esc(Q)+'" oninput="Q=this.value;renderList()"><button onclick="syncKal()">Kalender abgleichen</button></div><div id="list"></div>';
+ h+='<div class="toolbar"><input placeholder="Suchen (Name, E-Mail, Nummer)" value="'+esc(Q)+'" oninput="Q=this.value;renderList()"><button onclick="syncKal()">Kalender abgleichen</button><a class="ml" target="_blank" rel="noopener" href="https://docs.google.com/document/d/1VqWQDxXgszErPNU9N3FBf4fLGj45OfmV2szT42HpfCQ/edit">Opening-Skript</a></div><div id="list"></div>';
  document.getElementById("view").innerHTML=h;renderList()}
 function kp(b,s){return'<div class="kpi"><b>'+b+"</b><span>"+s+"</span></div>"}
 function renderList(){
