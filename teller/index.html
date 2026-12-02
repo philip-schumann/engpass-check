@@ -32,9 +32,9 @@
   <form id="f" novalidate>
     <h2>Wohin soll ich dir den Plan schicken?</h2>
     <div class="row"><label>Vorname<input type="text" id="name" autocomplete="given-name" maxlength="40" required></label><label>E-Mail<input type="email" id="email" autocomplete="email" maxlength="80" required></label></div>
-    <label><span>Handynummer <small>(optional)</small></span><input type="tel" id="tel" autocomplete="tel" maxlength="25" placeholder="+49 …"></label>
+    <label><span>Handynummer <small>für eine kurze Rückfrage von mir zu deinem Plan</small></span><input type="tel" id="tel" autocomplete="tel" maxlength="25" placeholder="+49 …" required></label>
     <label class="chk"><input type="checkbox" id="c1" required><span>Ja, schick mir den Plan und weitere Tipps von Philip per E-Mail. Abmelden geht jederzeit mit einem Klick. Hinweise in der <a href="datenschutz.html" target="_blank" rel="noopener">Datenschutzerklärung</a>.</span></label>
-    <label class="chk" id="c2w" hidden><input type="checkbox" id="c2"><span>Philip darf mich unter dieser Nummer per WhatsApp oder Anruf zu meinem Plan kontaktieren.</span></label>
+    <label class="chk" id="c2w"><input type="checkbox" id="c2" required><span>Philip darf mich unter dieser Nummer per WhatsApp oder Anruf zu meinem Plan kontaktieren.</span></label>
     <input type="text" id="web" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
     <p class="err" id="err" role="alert"></p>
     <button class="btn big" type="submit" id="go">Plan kostenlos anfordern →</button>
@@ -58,7 +58,6 @@ const $ = id => document.getElementById(id);
 const qs = new URLSearchParams(location.search);
 const SRC = [qs.get("utm_source"), qs.get("utm_campaign"), qs.get("utm_content")].filter(Boolean).join(" / ") || "direkt";
 
-$("tel").addEventListener("input", () => { $("c2w").hidden = !$("tel").value.trim(); });
 
 $("f").addEventListener("submit", e => {
   e.preventDefault();
@@ -66,6 +65,8 @@ $("f").addEventListener("submit", e => {
   if (!name) return fail("Bitte trag deinen Vornamen ein.");
   if (!/^[^\s@<>"]+@[^\s@<>"]+\.[a-z]{2,}$/i.test(email)) return fail("Bitte prüf deine E-Mail-Adresse.");
   if (!$("c1").checked) return fail("Bitte setz das Häkchen, damit ich dir den Plan per E-Mail schicken darf.");
+  if (tel.replace(/\D/g, "").length < 7) return fail("Bitte trag deine Handynummer ein.");
+  if (!$("c2").checked) return fail("Bitte setz das zweite Häkchen, damit ich dich zu deinem Plan kurz kontaktieren darf.");
   if ($("web").value) return; // Spam-Falle
   $("go").disabled = true; $("go").textContent = "Einen Moment …";
   const now = new Date().toISOString();
