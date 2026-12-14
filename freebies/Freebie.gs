@@ -26,7 +26,7 @@ const FB = {
     guideBetreff: "Hier ist deine Weihnachts-Formel",
     guideTipp: "Mein Tipp: Nimm dir jetzt kurz deinen Kalender und markier die echten Festtage (Seite 3). Das dauert 2 Minuten und nimmt dir die ganze Adventszeit Druck raus.",
     waFrage: "Deine Weihnachts-Formel ist unterwegs. Kurze Frage: Was ist für dich in der Weihnachtszeit die größte Herausforderung – Weihnachtsmarkt, Plätzchen oder die Feiertage selbst?"},
-  teller: {titel: "den Teller-Plan", name: "Teller-Plan", path: "teller/", pdf: "Teller-Plan.pdf", art: "Plan",
+  teller: {titel: "den Teller-Plan", name: "Teller-Plan", path: "teller/", pdf: "Teller-Plan.pdf", art: "Plan", sofort: true, kurz: "tellerplan/",
     guideBetreff: "Hier ist dein Teller-Plan",
     guideTipp: "Mein Tipp: Lies Seite 2 und 3, kauf mit der Liste von Seite 6 ein und starte am nächsten Montag mit Tag 1. Du musst nichts zählen, nur nachmachen.",
     waFrage: "Dein Teller-Plan ist unterwegs. Kurze Frage: Was ist bei dir gerade die größte Baustelle – die Frage, was du essen sollst, die Zeit oder der Abend?"},
@@ -100,7 +100,7 @@ function handleToken(a, t) {
     if (!v[r][col("bestaetigt")] && !v[r][col("abgemeldet")]) {
       sh.getRange(r + 1, col("status") + 1).setValue("bestätigt");
       sh.getRange(r + 1, col("bestaetigt") + 1).setValue(new Date());
-      sendGuide(v[r][col("name")], v[r][col("email")], t, fbOf(v[r]));
+      if (!FB[fbOf(v[r])].sofort) sendGuide(v[r][col("name")], v[r][col("email")], t, fbOf(v[r]));
     }
     return "confirmed";
   }
@@ -116,6 +116,16 @@ function doGet(e) {
 /* ---------- Mails ---------- */
 function sendConfirm(name, email, token, fb) {
   const link = base(fb) + "bestaetigt.html?t=" + token + "&n=" + encodeURIComponent(name);
+  if (FB[fb].sofort) {
+    // Plan wurde schon auf der Danke-Seite gezeigt: schlanke Mail ohne Grafik, Plan + Bestätigung für weitere Tipps
+    mailPlain(email, "Dein " + FB[fb].name + ", " + clean(name, 30),
+      "<p>Hi " + h(name) + ",</p>" +
+      "<p>hier nochmal dein " + FB[fb].name + " zum Nachlesen: <a href='" + ROOT + (FB[fb].kurz || FB[fb].path + FB[fb].pdf) + "'>" + FB[fb].name + " öffnen</a></p>" +
+      "<p>Magst du in den nächsten Tagen noch ein paar kurze Tipps von mir bekommen, die dazu passen? Dann klick einmal hier: <a href='" + link + "'>Ja, Tipps schicken</a></p>" +
+      "<p>Liebe Grüße<br>Philip</p>" +
+      "<p style='font-size:12px;color:#777'>Wenn du dich nicht angemeldet hast, ignorier diese Mail einfach. Ohne Klick bekommst du keine weiteren Mails.<br>Philip Schumann · Schumann Consulting · Judengasse 43, 96450 Coburg</p>");
+    return;
+  }
   mail(email, "Bitte kurz bestätigen – dann kommt dein " + (FB[fb].art || "Guide"),
     "<p>Hi " + h(name) + ",</p><p>schön, dass du " + FB[fb].titel + " angefordert hast! Klick einmal auf den Button, dann schicke ich dir " + (FB[fb].art === "Plan" ? "den Plan" : "den Guide") + " sofort.</p>" +
     btn(link, "Ja, " + (FB[fb].art || "Guide") + " schicken") +
@@ -124,7 +134,7 @@ function sendConfirm(name, email, token, fb) {
 function sendGuide(name, email, token, fb) {
   mail(email, FB[fb].guideBetreff,
     "<p>Hi " + h(name) + ",</p><p>hier ist dein " + (FB[fb].art || "Guide") + ". " + FB[fb].guideTipp + "</p>" +
-    btn(base(fb) + FB[fb].pdf, (FB[fb].art || "Guide") + " herunterladen") +
+    btn(base(fb) + FB[fb].pdf, (FB[fb].art || "Guide") + " öffnen") +
     "<p>Wenn du magst, antworte mir kurz auf diese Mail: Was ist bei dir gerade die größte Baustelle beim Essen? Ich lese jede Antwort selbst.</p><p>Philip</p>", token, fb);
 }
 function callHint() {
@@ -278,6 +288,10 @@ function mail(to, subject, inner, token, fb) {
     "<p style='font-size:12px;color:#8FA597;text-align:center;margin:16px 8px 0;line-height:1.5'>" + unsub + "Philip Schumann · Schumann Consulting · Judengasse 43, 96450 Coburg</p>" +
     "</div></div>";
   MailApp.sendEmail({to, subject, name: SENDER, replyTo: MAIL_TO, htmlBody: html});
+}
+function mailPlain(to, subject, inner) {
+  MailApp.sendEmail({to, subject, name: SENDER, replyTo: MAIL_TO,
+    htmlBody: "<div style='font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.55;color:#222;max-width:560px'>" + inner + "</div>"});
 }
 function btn(href, label, ghost) {
   return "<p style='margin:22px 0'><a target='_blank' href='" + href + "' style='display:inline-block;background:" + (ghost ? "#fff" : "#267A34") + ";color:" + (ghost ? "#1F6B2D" : "#fff") +
