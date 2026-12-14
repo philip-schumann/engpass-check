@@ -120,10 +120,10 @@ function sendConfirm(name, email, token, fb) {
     // Plan wurde schon auf der Danke-Seite gezeigt: schlanke Mail ohne Grafik, Plan + Bestätigung für weitere Tipps
     mailPlain(email, "Dein " + FB[fb].name + ", " + clean(name, 30),
       "<p>Hi " + h(name) + ",</p>" +
-      "<p>hier nochmal dein " + FB[fb].name + " zum Nachlesen: <a href='" + ROOT + (FB[fb].kurz || FB[fb].path + FB[fb].pdf) + "'>" + FB[fb].name + " öffnen</a></p>" +
-      "<p>Magst du in den nächsten Tagen noch ein paar kurze Tipps von mir bekommen, die dazu passen? Dann klick einmal hier: <a href='" + link + "'>Ja, Tipps schicken</a></p>" +
+      "<p>hier ist dein " + FB[fb].name + ", damit du ihn jederzeit wiederfindest: <a href='" + link + "'>" + FB[fb].name + " öffnen</a></p>" +
+      "<p>" + FB[fb].guideTipp + "</p>" +
       "<p>Liebe Grüße<br>Philip</p>" +
-      "<p style='font-size:12px;color:#777'>Wenn du dich nicht angemeldet hast, ignorier diese Mail einfach. Ohne Klick bekommst du keine weiteren Mails.<br>Philip Schumann · Schumann Consulting · Judengasse 43, 96450 Coburg</p>");
+      "<p style='font-size:12px;color:#777'>Mit dem Klick auf den Link bestätigst du auch, dass ich dir in den nächsten Tagen ein paar kurze Tipps per E-Mail schicken darf. Abmelden geht jederzeit mit einem Klick. Wenn du dich nicht angemeldet hast, ignorier diese Mail einfach.<br>Philip Schumann · Schumann Consulting · Judengasse 43, 96450 Coburg</p>");
     return;
   }
   mail(email, "Bitte kurz bestätigen – dann kommt dein " + (FB[fb].art || "Guide"),
